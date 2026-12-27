@@ -454,7 +454,7 @@
       <div class="avatar-ring"></div>
       <img class="avatar" src="https://avatars.githubusercontent.com/u/179481674?v=4" alt="onctom avatar">
     </div>
-    <div class="badge"><span class="dot"></span>16 public repositories</div>
+    <div class="badge"><span class="dot"></span><span id="badgeCount">--</span> public repositories</div>
     <h1>Hi, I'm <span class="accent">onctom.</span><br>Audio tools &amp; plugins builder.</h1>
     <div class="subtitle">C++ audio plugins, synths, effects &amp; home-studio tools — coded with AI, built for my personal use as an amateur hobbyist musician.</div>
     <div class="stats">
@@ -518,6 +518,7 @@
     const STAT_REPOS = document.getElementById('statRepos');
     const STAT_LANG = document.getElementById('statLang');
     const STAT_STARS = document.getElementById('statStars');
+    const BADGE_COUNT = document.getElementById('badgeCount');
 
     // Language color map for nicer tags
     const LANG_COLORS = {
@@ -541,6 +542,7 @@
         STAT_REPOS.textContent = '0';
         STAT_STARS.textContent = '0';
         STAT_LANG.textContent = '—';
+        BADGE_COUNT.textContent = '0';
         return;
       }
       EMPTY.style.display = 'none';
@@ -554,6 +556,7 @@
       STAT_REPOS.textContent = repos.length;
       STAT_STARS.textContent = totalStars;
       STAT_LANG.textContent = topLang;
+      BADGE_COUNT.textContent = repos.length;
 
       const html = repos.map(r => {
         const lang = r.language || 'Other';
@@ -606,6 +609,7 @@
         STAT_REPOS.textContent = '—';
         STAT_STARS.textContent = '—';
         STAT_LANG.textContent = '—';
+        BADGE_COUNT.textContent = '—';
       }
     }
 
