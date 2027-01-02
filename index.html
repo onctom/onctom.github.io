@@ -282,12 +282,50 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 24px;
+    padding: 0;
     transition: var(--transition);
     display: flex;
     flex-direction: column;
     position: relative;
     overflow: hidden;
+  }
+  .card-media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: radial-gradient(circle at 50% 40%, #15151d 0%, #0b0b10 100%);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .card:hover .card-media img { transform: scale(1.04); }
+  .card-media.no-img {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.18), rgba(99, 102, 241, 0.06));
+  }
+  .card-media .fallback-icon {
+    display: none;
+    color: rgba(167, 139, 250, 0.55);
+  }
+  .card-media.no-img .fallback-icon { display: flex; }
+  .card-body {
+    padding: 20px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
   }
   .card::before {
     content: '';
@@ -529,6 +567,35 @@
       'Python': '#3572A5',
     };
 
+    // Screenshot path inside each repo (relative to the repo root)
+    const THUMBS = {
+      LaNappe: 'Docs/screenshot.png',
+      latete: 'Docs/screenshot.png',
+      Le960: 'docs/le960-panel.png',
+      lebatteur: 'Docs/screenshot.png',
+      ledelai: 'Docs/screenshot.png',
+      LeDigit: 'docs/ledigit-panel.png',
+      LeDriver: 'docs/screenshot.png',
+      LeFlanger: 'docs/screenshot.png',
+      LeGain: 'docs/screenshot.png',
+      LeJaune: 'docs/screenshot.png',
+      lemagneto: 'docs/screenshot.png',
+      LeMaster: 'docs/screenshot.png',
+      LeModule: 'Docs/LeModule-preview.png',
+      lemulti: 'Docs/LeMulti-preview.png',
+      LeNam: 'Docs/screenshot.png',
+      LeStrip: 'docs/LeStrip-reduced.png',
+      levoyou: 'Docs/screenshot.png',
+      monotone2: 'Docs/screenshot.png',
+      monotone: 'Docs/screenshot.png',
+      randommidi: 'Assets/module_2u.jpeg',
+      Reverbe: 'Docs/screenshot.png',
+      smallstone: 'docs/screenshot.png',
+      stepseq2x8: 'Docs/screenshot.png',
+      stringensemble: 'Docs/screenshot.png',
+      studio144: 'Docs/screenshot.png',
+    };
+
     function esc(text) {
       const d = document.createElement('div');
       d.textContent = text;
@@ -563,22 +630,45 @@
         const color = LANG_COLORS[lang] || '#8b5cf6';
         const desc = esc(r.description || 'No description provided.');
         const name = esc(r.name);
+        const thumbPath = THUMBS[r.name];
+        const thumbUrl = thumbPath
+          ? `https://raw.githubusercontent.com/onctom/${encodeURIComponent(r.name)}/${encodeURIComponent(r.default_branch || 'main')}/${thumbPath.split('/').map(encodeURIComponent).join('/')}`
+          : '';
         return `
           <article class="card fade-in" data-lang="${lang}">
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-              <span class="tag lang" style="color:${color};border-color:${color}33;">${lang}</span>
+            <div class="card-media${thumbUrl ? '' : ' no-img'}">
+              ${thumbUrl ? `<img src="${esc(thumbUrl)}" alt="${name} screenshot" loading="lazy" decoding="async">` : ''}
+              <span class="fallback-icon" aria-hidden="true">
+                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                  <path d="M3 12h2M7 8v8M11 4v16M15 8v8M19 12h2"/>
+                </svg>
+              </span>
             </div>
-            <h3>${name}</h3>
-            <p>${desc}</p>
-            <div class="card-footer">
-              <a href="${esc(r.html_url)}" target="_blank" rel="noopener" class="btn-link">
-                View on GitHub <span>→</span>
-              </a>
+            <div class="card-body">
+              <div class="card-meta">
+                <span class="tag lang" style="color:${color};border-color:${color}33;">${lang}</span>
+              </div>
+              <h3>${name}</h3>
+              <p>${desc}</p>
+              <div class="card-footer">
+                <a href="${esc(r.html_url)}" target="_blank" rel="noopener" class="btn-link">
+                  View on GitHub <span>→</span>
+                </a>
+              </div>
             </div>
           </article>
         `;
       }).join('');
       GRID.innerHTML = html;
+
+      // graceful fallback if a screenshot fails to load
+      GRID.querySelectorAll('.card-media img').forEach(img => {
+        img.addEventListener('error', () => {
+          const media = img.closest('.card-media');
+          if (media) media.classList.add('no-img');
+          img.remove();
+        });
+      });
     }
 
     function filter(lang) {
